@@ -1,0 +1,21 @@
+{
+  "name": "dxf-fork-test-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Small viewer for testing the sosanuvol/dxf fork against real DXF files",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:single": "vite build --mode single",
+    "preview": "vite preview",
+    "update-dxf": "npm install --no-save dxf@git+https://github.com/sosanuvol/dxf.git#develop"
+  },
+  "dependencies": {
+    "dxf": "git+https://github.com/sosanuvol/dxf.git#develop"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0",
+    "vite-plugin-singlefile": "^2.0.0"
+  }
+}
