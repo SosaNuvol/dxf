@@ -160,7 +160,7 @@ function analyseSplines(entities) {
       let curve = []
       if (e.controlPoints.length > 0) {
         try {
-          curve = entityToPolyline(e, { interpolationsPerSplineSegment: 50 })
+          curve = entityToPolyline(e, { interpolationsPerSplineSegment: 20 })
         } catch (err) {
           kind = 'failed'
         }
@@ -172,7 +172,7 @@ function analyseSplines(entities) {
       let size = null
       if (kind === 'rebuilt' && curve.length > 1) {
         size = diag(curve)
-        maxDev = Math.max(...fit.map((p) => distToPolyline(p, curve)))
+        maxDev = maxGap(fit, curve, size)
       }
 
       return {
@@ -198,12 +198,52 @@ function diag(points) {
   return Math.hypot(maxX - minX, maxY - minY)
 }
 
-function distToPolyline(p, line) {
-  let best = Infinity
-  for (let i = 1; i < line.length; i++) {
-    best = Math.min(best, distToSegment(p, line[i - 1], line[i]))
+/**
+ * Largest distance from any of the points to the polyline. Segments are put
+ * in a grid first, so a spline with thousands of fit points stays fast.
+ */
+function maxGap(points, line, size) {
+  const cell = size / 64 || 1
+  const grid = new Map()
+  const key = (i, j) => i + ',' + j
+  for (let k = 1; k < line.length; k++) {
+    const [ax, ay] = line[k - 1]
+    const [bx, by] = line[k]
+    for (
+      let i = Math.floor(Math.min(ax, bx) / cell);
+      i <= Math.floor(Math.max(ax, bx) / cell);
+      i++
+    ) {
+      for (
+        let j = Math.floor(Math.min(ay, by) / cell);
+        j <= Math.floor(Math.max(ay, by) / cell);
+        j++
+      ) {
+        const kk = key(i, j)
+        if (!grid.has(kk)) grid.set(kk, [])
+        grid.get(kk).push(k)
+      }
+    }
   }
-  return best
+  let worst = 0
+  for (const p of points) {
+    const ci = Math.floor(p[0] / cell)
+    const cj = Math.floor(p[1] / cell)
+    let best = Infinity
+    // Search rings of cells outwards until no closer segment can exist.
+    for (let r = 0; r <= 64 && !(best <= (r - 1) * cell); r++) {
+      for (let i = ci - r; i <= ci + r; i++) {
+        for (let j = cj - r; j <= cj + r; j++) {
+          if (Math.max(Math.abs(i - ci), Math.abs(j - cj)) !== r) continue
+          for (const k of grid.get(key(i, j)) || []) {
+            best = Math.min(best, distToSegment(p, line[k - 1], line[k]))
+          }
+        }
+      }
+    }
+    worst = Math.max(worst, best)
+  }
+  return worst
 }
 
 function distToSegment([px, py], [ax, ay], [bx, by]) {
@@ -421,7 +461,7 @@ function showSummary({ name, size, parsed, entities, splines, logs, timings }) {
   splines.forEach((s) => byKind[s.kind].push(s))
 
   // A rebuilt spline should pass through its fit points. The curve is drawn
-  // as 50 segments per span, so allow a tiny relative gap for that.
+  // as 20 segments per span, so allow a tiny relative gap for that.
   const offCurve = byKind.rebuilt.filter(
     (s) => s.maxDev !== null && s.maxDev > s.size * 1e-3,
   )
