@@ -18,7 +18,8 @@
     "test": "npm run test:unit",
     "test:functional": "cd test/functional && webpack-dev-server",
     "test:unit": "mocha --require @babel/register --recursive test/unit/**",
-    "test:unit:watch": "npm run test:unit -- --watch"
+    "test:unit:watch": "npm run test:unit -- --watch",
+    "prepare": "npm run compile"
   },
   "repository": {
     "type": "git",
