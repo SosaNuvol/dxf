@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DXF fork test viewer</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>DXF fork test viewer</h1>
+      <label class="button">
+        Open DXF…
+        <input id="file" type="file" accept=".dxf,.DXF" hidden />
+      </label>
+      <select id="samples" title="Load a bundled sample">
+        <option value="">Samples…</option>
+      </select>
+      <span class="sep"></span>
+      <label><input id="showFit" type="checkbox" checked /> Fit points</label>
+      <label><input id="showCtrl" type="checkbox" /> Control points</label>
+      <label><input id="highlight" type="checkbox" /> Highlight splines</label>
+      <label><input id="dark" type="checkbox" /> Dark background</label>
+      <button id="fit" type="button">Zoom to fit</button>
+      <button id="download" type="button" disabled>Download SVG</button>
+    </header>
+    <main>
+      <section id="viewer">
+        <div id="drop" class="empty">
+          <span>Drop a .dxf file here, or use <b>Open DXF…</b></span>
+        </div>
+        <div id="hint">
+          Scroll to zoom, drag to pan, double-click to zoom to fit
+        </div>
+      </section>
+      <aside id="summary"></aside>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
